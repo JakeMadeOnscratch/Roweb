@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROBLOX - Direct play.roblox.com Launcher</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #111216;
+      color: #FFFFFF;
+      min-height: 100vh;
+    }
+
+    input[type="radio"].state-radio,
+    input[type="checkbox"].state-radio {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes fadeAway {
+      0%, 65% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+
+    #splash-layer {
+      position: fixed;
+      inset: 0;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 1000;
+      animation: fadeAway 1s ease forwards;
+      cursor: pointer;
+    }
+
+    #skip-splash:checked ~ #splash-layer {
+      display: none !important;
+    }
+
+    .wordmark {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .wordmark-dark { color: #111216; }
+    .wordmark-light { color: #FFFFFF; }
+
+    .tilted-o {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: currentColor;
+      transform: rotate(14deg);
+      margin: 0 4px;
+    }
+
+    .tilted-o::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      background: var(--hole, #FFFFFF);
+    }
+
+    #login-screen, #app-screen {
+      display: none;
+    }
+
+    #screen-login:checked ~ #login-screen {
+      display: flex;
+    }
+
+    #screen-app:checked ~ #app-screen {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: #0D0E11;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .collage {
+      position: absolute;
+      inset: -25%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      transform: rotate(-14deg);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .tile {
+      border-radius: 12px;
+      height: 140px;
+    }
+
+    .login-box {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #4A4D50;
+      background: rgba(25, 27, 31, 0.95);
+      color: #FFFFFF;
+      font-size: 15px;
+    }
+
+    .btn-green {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border-radius: 8px;
+      background: #00B06F;
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-outline {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      border-radius: 8px;
+      border: 1px solid #FFFFFF;
+      background: rgba(17, 18, 22, 0.78);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .top-bar {
+      height: 56px;
+      background: #191B1F;
+      border-bottom: 1px solid #393B3D;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .top-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .top-portal-link {
+      background: #00B06F;
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .main-body {
+      flex: 1;
+      padding: 16px 16px 84px;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    #tab-home:checked ~ #app-screen .section-home,
+    #tab-charts:checked ~ #app-screen .section-charts,
+    #tab-avatar:checked ~ #app-screen .section-avatar,
+    #tab-more:checked ~ #app-screen .section-more {
+      display: block;
+    }
+
+    #tab-home:checked ~ #app-screen .nav-home,
+    #tab-charts:checked ~ #app-screen .nav-charts,
+    #tab-avatar:checked ~ #app-screen .nav-avatar,
+    #tab-more:checked ~ #app-screen .nav-more {
+      color: #00B06F;
+    }
+
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .avatar-dot {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #00B06F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    /* Custom Place ID Launcher Box */
+    .place-launcher {
+      background: #191B1F;
+      border: 1px solid #00B06F;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+
+    .place-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .place-launch-btn {
+      background: #00B06F;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .heading {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 600px) {
+      .grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .card {
+      background: #191B1F;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #2A2D32;
+    }
+
+    .thumb {
+      aspect-ratio: 1 / 1;
+      padding: 10px;
+      display: flex;
+      align-items: flex-end;
+      font-weight: 800;
+      font-size: 14px;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.85);
+    }
+
+    .card-body {
+      padding: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      font-size: 11px;
+      color: #BDBEBE;
+      margin-bottom: 8px;
+    }
+
+    .mini-play {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      background: #00B06F;
+      color: #FFFFFF;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .avatar-box {
+      background: #191B1F;
+      border: 1px solid #393B3D;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .rig {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .rig-hat { width: 46px; height: 14px; border-radius: 4px 4px 0 0; background: transparent; }
+    .rig-head { width: 40px; height: 40px; border-radius: 8px; background: #F5CD30; color: #111; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    .rig-mid { display: flex; gap: 3px; }
+    .rig-arm { width: 18px; height: 48px; border-radius: 4px; background: #F5CD30; }
+    .rig-torso { width: 46px; height: 48px; border-radius: 4px; background: #00B06F; }
+    .rig-legs { display: flex; gap: 4px; }
+    .rig-leg { width: 21px; height: 48px; border-radius: 4px; background: #2B4C7E; }
+
+    #torso-green:checked ~ #app-screen .rig-torso { background: #00B06F; }
+    #torso-blue:checked ~ #app-screen .rig-torso { background: #2563EB; }
+    #torso-red:checked ~ #app-screen .rig-torso { background: #DC2626; }
+    #torso-dark:checked ~ #app-screen .rig-torso { background: #1F2937; }
+
+    #hat-none:checked ~ #app-screen .rig-hat { background: transparent; }
+    #hat-visor:checked ~ #app-screen .rig-hat { background: #00B06F; }
+    #hat-gold:checked ~ #app-screen .rig-hat { background: #F59E0B; }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #232527;
+      border: 1px solid #393B3D;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .menu-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #191B1F;
+      border: 1px solid #393B3D;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      color: #FFFFFF;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: #191B1F;
+      border-top: 1px solid #393B3D;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 50;
+    }
+
+    .nav-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #BDBEBE;
+      cursor: pointer;
+      padding: 6px 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <input type="checkbox" id="skip-splash" class="state-radio" />
+  <input type="radio" name="screen" id="screen-login" class="state-radio" checked />
+  <input type="radio" name="screen" id="screen-app" class="state-radio" />
+
+  <input type="radio" name="tab" id="tab-home" class="state-radio" checked />
+  <input type="radio" name="tab" id="tab-charts" class="state-radio" />
+  <input type="radio" name="tab" id="tab-avatar" class="state-radio" />
+  <input type="radio" name="tab" id="tab-more" class="state-radio" />
+
+  <input type="radio" name="torso" id="torso-green" class="state-radio" checked />
+  <input type="radio" name="torso" id="torso-blue" class="state-radio" />
+  <input type="radio" name="torso" id="torso-red" class="state-radio" />
+  <input type="radio" name="torso" id="torso-dark" class="state-radio" />
+
+  <input type="radio" name="hat" id="hat-none" class="state-radio" checked />
+  <input type="radio" name="hat" id="hat-visor" class="state-radio" />
+  <input type="radio" name="hat" id="hat-gold" class="state-radio" />
+
+  <!-- 1. Splash Screen -->
+  <label for="skip-splash" id="splash-layer">
+    <div class="wordmark wordmark-dark" style="--hole: #FFFFFF;">
+      R<span class="tilted-o"></span>BLOX
+    </div>
+    <span style="font-size: 12px; color: #555;">Tap anywhere to continue</span>
+  </label>
+
+  <!-- 2. Login Screen -->
+  <div id="login-screen">
+    <div class="collage">
+      <div class="tile" style="background: linear-gradient(135deg, #00B06F, #064E3B);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #2563EB, #1E3A8A);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #D97706, #78350F);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #DC2626, #7F1D1D);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #7C3AED, #4C1D95);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #0D9488, #115E59);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #059669, #065F46);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #1D4ED8, #1E40AF);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #B45309, #92400E);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #B91C1C, #991B1B);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #6D28D9, #5B21B6);"></div>
+      <div class="tile" style="background: linear-gradient(135deg, #0F766E, #115E59);"></div>
+    </div>
+
+    <div class="login-box">
+      <div class="wordmark wordmark-light" style="--hole: #0D0E11; margin-bottom: 8px;">
+        R<span class="tilted-o"></span>BLOX
+      </div>
+      <input type="text" id="name-box" class="text-input" placeholder="Display name (default: Player)" oninput="syncName(this.value)" />
+      <label for="screen-app" class="btn-green">Create Account</label>
+      <label for="screen-app" class="btn-outline">Sign In</label>
+      <a href="https://play.roblox.com" target="_blank" rel="noopener" style="color: #00B06F; font-size: 13px; font-weight: 700; margin-top: 4px;">Open play.roblox.com &rarr;</a>
+    </div>
+  </div>
+
+  <!-- 3. Main App Screen -->
+  <div id="app-screen">
+    <div class="top-bar">
+      <div class="top-title">ROBLOX</div>
+      <a class="top-portal-link" href="https://play.roblox.com" target="_blank" rel="noopener">play.roblox.com &#8599;</a>
+    </div>
+
+    <div class="main-body">
+      <!-- HOME TAB -->
+      <div class="tab-section section-home">
+        <div class="profile-row">
+          <div class="avatar-dot" id="avatar-letter">P</div>
+          <div>
+            <div style="font-weight: 700; font-size: 16px;" id="user-label">Player</div>
+            <div style="font-size: 12px; color: #00B06F;">Direct play.roblox.com/games/start Launcher</div>
+          </div>
+        </div>
+
+        <!-- Custom Place ID Direct Launcher -->
+        <div class="place-launcher">
+          <div style="font-size: 13px; font-weight: 700;">Launch Any Place ID via play.roblox.com</div>
+          <div class="place-row">
+            <input type="number" id="custom-place-id" class="text-input" placeholder="Enter Place ID (e.g. 192800)" oninput="updateCustomPlaceLink(this.value)" />
+            <a id="custom-place-btn" class="place-launch-btn" href="https://play.roblox.com/games/start?placeId=192800" target="_blank" rel="noopener">&#9654; Join</a>
+          </div>
+        </div>
+
+        <div class="heading">Recommended For You</div>
+        <div class="grid">
+          <div class="card">
+            <div class="thumb" style="background: linear-gradient(135deg, #D97706, #991B1B);">Work at a Pizza Place</div>
+            <div class="card-body">
+              <div class="card-title">Work at a Pizza Place</div>
+              <div class="card-meta">&#128077; 94% • placeId=192800</div>
+              <a class="mini-play" href="https://play.roblox.com/games/start?placeId=192800" target="_blank" rel="noopener">&#9654; Play</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="thumb" style="background: linear-gradient(135deg, #1D4ED8, #0F172A);">[UPD] Blade Ball</div>
+            <div class="card-body">
+              <div class="card-title">[UPD] Blade Ball</div>
+              <div class="card-meta">&#128077; 91% • placeId=13772394625</div>
+              <a class="mini-play" href="https://play.roblox.com/games/start?placeId=13772394625" target="_blank" rel="noopener">&#9654; Play</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="thumb" style="background: linear-gradient(135deg, #059669, #064E3B);">Catalog Avatar Creator</div>
+            <div class="card-body">
+              <div class="card-title">Catalog Avatar Creator</div>
+              <div class="card-meta">&#128077; 95% • placeId=7041939546</div>
+              <a class="mini-play" href="https://play.roblox.com/games/start?placeId=7041939546" target="_blank" rel="noopener">&#9654; Play</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="thumb" style="background: linear-gradient(135deg, #15803D, #14532D);">Greenville</div>
+            <div class="card-body">
+              <div class="card-title">Greenville</div>
+              <div class="card-meta">&#128077; 92% • placeId=891852901</div>
+              <a class="mini-play" href="https://play.roblox.com/games/start?placeId=891852901" target="_blank" rel="noopener">&#9654; Play</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="thumb" style="background: linear-gradient(135deg, #B91C1C, #450A0A);">Car Crushers 2</div>
+            <div class="card-body">
+              <div class="card-title">Car Crushers 2</div>
+              <div class="card-meta">&#128077; 93% • placeId=654732683</div>
+              <a class="mini-play" href="https://play.roblox.com/games/start?placeId=654732683" target="_blank" rel="noopener">&#9654; Play</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="thumb" style="background: linear-gradient(135deg, #0284C7, #1E3A8A);">Natural Disaster Survival</div>
+            <div class="card-body">
+              <div class="card-title">Natural Disaster Survival</div>
+              <div class="card-meta">&#128077; 90% • placeId=189707</div>
+              <a class="mini-play" href="https://play.roblox.com/games/start?placeId=189707" target="_blank" rel="noopener">&#9654; Play</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS TAB -->
+      <div class="tab-section section-charts">
+        <div class="heading">Charts &amp; Top Trending</div>
+        <div class="grid">
+          <div class="card">
+            <div class="thumb" style="background: linear-gradient(135deg, #1D4ED8, #0F172A);">[UPD] Blade Ball</div>
+            <div class="card-body">
+              <div class="card-title">[UPD] Blade Ball</div>
+              <div class="card-meta">&#128077; 91% • placeId=13772394625</div>
+              <a class="mini-play" href="https://play.roblox.com/games/start?placeId=13772394625" target="_blank" rel="noopener">&#9654; Play</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="thumb" style="background: linear-gradient(135deg, #059669, #064E3B);">Catalog Avatar Creator</div>
+            <div class="card-body">
+              <div class="card-title">Catalog Avatar Creator</div>
+              <div class="card-meta">&#128077; 95% • placeId=7041939546</div>
+              <a class="mini-play" href="https://play.roblox.com/games/start?placeId=7041939546" target="_blank" rel="noopener">&#9654; Play</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="thumb" style="background: linear-gradient(135deg, #0284C7, #1E3A8A);">Natural Disaster Survival</div>
+            <div class="card-body">
+              <div class="card-title">Natural Disaster Survival</div>
+              <div class="card-meta">&#128077; 90% • placeId=189707</div>
+              <a class="mini-play" href="https://play.roblox.com/games/start?placeId=189707" target="_blank" rel="noopener">&#9654; Play</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="thumb" style="background: linear-gradient(135deg, #D97706, #991B1B);">Work at a Pizza Place</div>
+            <div class="card-body">
+              <div class="card-title">Work at a Pizza Place</div>
+              <div class="card-meta">&#128077; 94% • placeId=192800</div>
+              <a class="mini-play" href="https://play.roblox.com/games/start?placeId=192800" target="_blank" rel="noopener">&#9654; Play</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AVATAR TAB -->
+      <div class="tab-section section-avatar">
+        <div class="heading">Avatar Editor &amp; Marketplace</div>
+        <div class="avatar-box">
+          <div class="rig">
+            <div class="rig-hat"></div>
+            <div class="rig-head">^_^</div>
+            <div class="rig-mid">
+              <div class="rig-arm"></div>
+              <div class="rig-torso"></div>
+              <div class="rig-arm"></div>
+            </div>
+            <div class="rig-legs">
+              <div class="rig-leg"></div>
+              <div class="rig-leg"></div>
+            </div>
+          </div>
+          <div style="font-size: 12px; color: #BDBEBE; margin-top: 10px;">Tap colors below to customize</div>
+        </div>
+
+        <div style="font-weight: 700; margin-bottom: 8px;">Torso Color</div>
+        <div class="chip-row">
+          <label for="torso-green" class="chip">Roblox Green</label>
+          <label for="torso-blue" class="chip">Classic Blue</label>
+          <label for="torso-red" class="chip">Brick Red</label>
+          <label for="torso-dark" class="chip">Dark Slate</label>
+        </div>
+
+        <div style="font-weight: 700; margin-bottom: 8px;">Marketplace Hat</div>
+        <div class="chip-row">
+          <label for="hat-none" class="chip">None</label>
+          <label for="hat-visor" class="chip">Green Visor</label>
+          <label for="hat-gold" class="chip">Builder Hardhat</label>
+        </div>
+      </div>
+
+      <!-- MORE TAB -->
+      <div class="tab-section section-more">
+        <div class="heading">Settings &amp; More</div>
+        <div style="background: #191B1F; border: 1px solid #393B3D; border-radius: 10px; padding: 14px; margin-bottom: 12px;">
+          <div style="font-weight: 700; margin-bottom: 8px;">Settings — Display Name</div>
+          <input type="text" class="text-input" placeholder="Type display name..." oninput="syncName(this.value)" />
+        </div>
+
+        <a class="menu-link" href="https://play.roblox.com/" target="_blank" rel="noopener">
+          <span><strong>play.roblox.com</strong> — Official Web Play Portal</span>
+          <span style="color: #00B06F; font-weight: 700;">Open &rarr;</span>
+        </a>
+
+        <a class="menu-link" href="https://www.roblox.com/catalog" target="_blank" rel="noopener">
+          <span><strong>Avatar Marketplace</strong> — Browse official catalog</span>
+          <span style="color: #00B06F; font-weight: 700;">Open &rarr;</span>
+        </a>
+
+        <a class="menu-link" href="https://create.roblox.com/" target="_blank" rel="noopener">
+          <span><strong>Create</strong> — Roblox Creator Hub</span>
+          <span style="color: #00B06F; font-weight: 700;">Open &rarr;</span>
+        </a>
+
+        <label for="screen-login" class="menu-link">
+          <span><strong>Log Out</strong></span>
+          <span style="color: #F87171; font-weight: 700;">Exit</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <label for="tab-home" class="nav-label nav-home">
+        <span style="font-size: 18px;">&#8962;</span>
+        <span>Home</span>
+      </label>
+      <label for="tab-charts" class="nav-label nav-charts">
+        <span style="font-size: 18px;">&#9636;</span>
+        <span>Charts</span>
+      </label>
+      <label for="tab-avatar" class="nav-label nav-avatar">
+        <span style="font-size: 18px;">&#9786;</span>
+        <span>Avatar</span>
+      </label>
+      <label for="tab-more" class="nav-label nav-more">
+        <span style="font-size: 18px;">&#8226;&#8226;&#8226;</span>
+        <span>More</span>
+      </label>
+    </div>
+  </div>
+
+  <script>
+    function syncName(val) {
+      var clean = (val && val.trim()) ? val.trim() : "Player";
+      var label = document.getElementById("user-label");
+      var dot = document.getElementById("avatar-letter");
+      if (label) label.textContent = clean;
+      if (dot) dot.textContent = clean.charAt(0).toUpperCase();
+    }
+
+    function updateCustomPlaceLink(val) {
+      var id = (val && val.trim()) ? val.trim().replace(/[^0-9]/g, "") : "192800";
+      if (!id) id = "192800";
+      var btn = document.getElementById("custom-place-btn");
+      if (btn) btn.href = "https://play.roblox.com/games/start?placeId=" + id;
+    }
+  </script>
+</body>
+</html>
